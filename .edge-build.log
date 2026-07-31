@@ -1,0 +1,8 @@
+﻿cargo :    Compiling hambahub-edge v0.1.0 (D:\hambahub\services\edge)
+At line:4 char:43
++ ... OTOC="C:\Tools\protoc\protoc.exe"; cargo build --release 2>&1 | Out-F ...
++                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (   Compiling ha...\services\edge):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+    Finished `release` profile [optimized] target(s) in 4.67s

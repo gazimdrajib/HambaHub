@@ -1,0 +1,16 @@
+# Go
+*.exe *.test *.out vendor/
+# Python
+__pycache__/ *.pyc .venv/ *.egg-info/
+# Flutter
+.dart_tool/ .packages build/ *.iml
+# Node
+node_modules/ .next/ out/
+# Rust
+target/
+# IDE
+.idea/ .vscode/ *.swp
+# Environment
+.env *.log
+# OS
+.DS_Store Thumbs.db

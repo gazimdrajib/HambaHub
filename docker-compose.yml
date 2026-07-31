@@ -1,0 +1,105 @@
+services:
+  postgres:
+    build:
+      context: ./docker/postgres
+    image: hambahub/postgres-timescale-postgis:pg15
+    environment:
+      POSTGRES_USER: hambahub
+      POSTGRES_PASSWORD: hambahub
+      POSTGRES_DB: hambahub
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./sql/migrations:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hambahub"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7.2-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    depends_on:
+      - zookeeper
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_CREATE_TOPICS: >
+        animal.entry:1:1,animal.exit:1:1,sale.completed:1:1,
+        payment.settled:1:1,escrow.held:1:1,escrow.released:1:1,
+        anomaly.alert:1:1,edge.heartbeat:1:1,market.status:1:1,
+        listing.events:1:1,announcement.new:1:1,
+        feature_flag_changes:1:1,ai.insight:1:1,ai.tip:1:1,
+        physical.scan_log:1:1,physical.scanner_log:1:1,
+        accounting.gl_posted:1:1,media.uploaded:1:1,
+        weather.updated:1:1,vet.certificate_issued:1:1,
+        government.report_generated:1:1,fraud.anomaly_detected:1:1,
+        gate.boom_barrier_locked:1:1,reconciliation.discrepancy_found:1:1,
+        bidding.simulation_completed:1:1,trader.buyout_offered:1:1,
+        telemetry.user_activity:1:1,showcase.listing_created:1:1,
+        consumable.low_stock:1:1,operator.session_started:1:1,
+        operator.zone_mismatch:1:1,verification.state_changed:1:1,
+        boycott.event_triggered:1:1,dynamic_fee.applied:1:1,
+        dadon.loan_disbursed:1:1,cash.handover:1:1,
+        cash.closing.status:1:1,receipt.generated:1:1,
+        settlement.created:1:1,zone.policy.changed:1:1,
+        sale.reversed:1:1,escrow.forfeited:1:1,escrow.settled:1:1,
+        event.activated:1:1
+    ports:
+      - "9092:9092"
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:23.8
+    ports:
+      - "8123:8123"
+      - "9000:9000"
+    environment:
+      CLICKHOUSE_DB: hambahub
+      CLICKHOUSE_USER: hambahub
+      CLICKHOUSE_PASSWORD: hambahub
+    volumes:
+      - chdata:/var/lib/clickhouse
+
+  qdrant:
+    image: qdrant/qdrant:v1.7.4
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+  minio:
+    image: minio/minio:latest
+    ports:
+      - "9001:9001"
+      - "9002:9002"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+
+volumes:
+  pgdata:
+  chdata:
+  qdrant_data:
+  minio_data:

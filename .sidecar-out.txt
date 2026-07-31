@@ -1,0 +1,2 @@
+🔐 Identity Sidecar (simulated) on port 50052
+Listening on :50052 (gRPC) — simulated mode
